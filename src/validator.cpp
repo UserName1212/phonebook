@@ -20,9 +20,13 @@ bool Validator::validateName(const QString &aName)
 {
     // Должно начинаться с буквы, содержать буквы, цифры, дефис, пробел
     // Не может начинаться или заканчиваться на дефис
-    QRegularExpression re("^[A-Za-zА-Яа-яЁёЁё0-9][A-Za-zА-Яа-яЁёЁё0-9\\- ]*[A-Za-zА-Яа-яЁёЁё0-9]$");
-    QRegularExpressionMatch match = re.match(aName);
-    if (!match.hasMatch())
+    // Однобуквенное имя: только буква
+    // Многобуквенное: буква в начале, буква или цифра в конце, середина - буквы/цифры/дефис/пробел
+    QRegularExpression re1("^[A-Za-zА-Яа-яЁёЁё]$");
+    QRegularExpression re2("^[A-Za-zА-Яа-яЁёЁё][A-Za-zА-Яа-яЁёЁё0-9\\- ]*[A-Za-zА-Яа-яЁёЁё0-9]$");
+    QRegularExpressionMatch match1 = re1.match(aName);
+    QRegularExpressionMatch match2 = re2.match(aName);
+    if (!match1.hasMatch() && !match2.hasMatch())
         return false;
     // Не может начинаться или заканчиваться на дефис
     if (aName.startsWith('-') || aName.endsWith('-'))
@@ -36,15 +40,12 @@ bool Validator::validateName(const QString &aName)
 bool Validator::validatePhone(const QString &aPhone)
 {
     // Варианты:
-    // +78121234567, 88121234567
-    // +7(812)1234567, 8(812)1234567
-    // +7(812)123-45-67, 8(812)123-45-67
-    QRegularExpression re("^\\+?7?\\(?\\d{3}\\)?\\d{6,7}$");
-    QRegularExpressionMatch match = re.match(aPhone);
-    if (!match.hasMatch())
-        return false;
+    // +78121234567, 88121234567 (11 цифр)
+    // +7(812)1234567, 8(812)1234567 (11 цифр)
+    // +7(812)123-45-67, 8(812)123-45-67 (11 цифр)
+    // Формат: [8|+7][(XXX)]XXX-XX-XX или [8|+7]XXXXXXXXXX
 
-    // Убираем все не-цифры
+    // Сначала уберём все не-цифры и проверим
     QString digits;
     for (int i = 0; i < aPhone.length(); i++)
     {
@@ -58,7 +59,38 @@ bool Validator::validatePhone(const QString &aPhone)
     if (digits[0] != '7' && digits[0] != '8')
         return false;
 
-    return true;
+    // Теперь проверяем формат строки
+    // Формат 1: +7XXXXXXXXXX или 8XXXXXXXXXX (без скобок и дефисов)
+    QRegularExpression re1("^\\+?7\\d{10}$");
+    QRegularExpressionMatch match1 = re1.match(aPhone);
+    if (match1.hasMatch())
+        return true;
+    QRegularExpression re1b("^8\\d{10}$");
+    QRegularExpressionMatch match1b = re1b.match(aPhone);
+    if (match1b.hasMatch())
+        return true;
+
+    // Формат 2: 8(XXX)XXXXXXX или +7(XXX)XXXXXXX (со скобками, без дефисов)
+    QRegularExpression re2("^\\+?7\\(\\d{3}\\)\\d{7}$");
+    QRegularExpressionMatch match2 = re2.match(aPhone);
+    if (match2.hasMatch())
+        return true;
+    QRegularExpression re2b("^8\\(\\d{3}\\)\\d{7}$");
+    QRegularExpressionMatch match2b = re2b.match(aPhone);
+    if (match2b.hasMatch())
+        return true;
+
+    // Формат 3: 8(XXX)XXX-XX-XX или +7(XXX)XXX-XX-XX (со скобками и дефисами)
+    QRegularExpression re3("^\\+?7\\(\\d{3}\\)\\d{3}-\\d{2}-\\d{2}$");
+    QRegularExpressionMatch match3 = re3.match(aPhone);
+    if (match3.hasMatch())
+        return true;
+    QRegularExpression re3b("^8\\(\\d{3}\\)\\d{3}-\\d{2}-\\d{2}$");
+    QRegularExpressionMatch match3b = re3b.match(aPhone);
+    if (match3b.hasMatch())
+        return true;
+
+    return false;
 }
 
 bool Validator::validateEmail(const QString &aEmail)

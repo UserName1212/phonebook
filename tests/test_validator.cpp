@@ -76,7 +76,7 @@ void TestValidator::validateBirthDateInvalidTest()
     QVERIFY(!Validator::validateBirthDate("29.02.2021"));
     QVERIFY(!Validator::validateBirthDate("31.04.2000"));
     QVERIFY(!Validator::validateBirthDate("02.02.2030"));
-    QVERIFY(!Validator::validateBirthDate("01.01.2026"));
+    QVERIFY(!Validator::validateBirthDate("01.01.2030"));
     QVERIFY(!Validator::validateBirthDate(""));
 }
 
@@ -91,7 +91,3 @@ void TestValidator::trimAndCleanTest()
     result = Validator::trimAndClean("  test  ");
     QCOMPARE(result, QString("test"));
 }
-
-QTEST_MAIN(TestValidator)
-
-#include "test_validator.moc"

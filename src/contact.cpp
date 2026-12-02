@@ -123,13 +123,13 @@ void Contact::setPhoneByType(int aType, const QString &aPhone)
 QString Contact::toString() const
 {
     QString result;
-    result += "Фамилия: " + lastName + "\n";
-    result += "Имя: " + firstName + "\n";
-    result += "Отчество: " + middleName + "\n";
-    result += "Адрес: " + address + "\n";
-    result += "Дата рождения: " + birthDate + "\n";
+    result += "LastName: " + lastName + "\n";
+    result += "FirstName: " + firstName + "\n";
+    result += "MiddleName: " + middleName + "\n";
+    result += "Address: " + address + "\n";
+    result += "BirthDate: " + birthDate + "\n";
     result += "Email: " + email + "\n";
-    result += "Телефоны:\n";
+    result += "Phones:\n";
     for (int i = 0; i < phones.size(); i++)
     {
         result += "  [" + QString::number(i + 1) + "] " + phones[i] + "\n";

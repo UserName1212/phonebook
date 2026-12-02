@@ -11,10 +11,10 @@ class TestContact : public QObject
 
 private slots:
     void defaultConstructorTest();
-    fullConstructorTest();
-    settersAndGetTest();
-    phonesTest();
-    toStringTest();
+    void fullConstructorTest();
+    void settersAndGetTest();
+    void phonesTest();
+    void toStringTest();
 };
 
 #endif // TESTCONTACT_H

@@ -1,5 +1,5 @@
 #include "phonebook.h"
-#include <QtAlgorithms>
+#include <algorithm>
 #include <QDebug>
 
 Phonebook::Phonebook(Storage *aStorage)
@@ -95,7 +95,7 @@ bool Phonebook::editContact(int aIndex, const QString &aLastName, const QString 
     QString middleName = Validator::trimAndClean(aMiddleName);
     QString address = Validator::trimAndClean(aAddress);
     QString birthDate = Validator::trimAndClean(aBirthDate);
-    QString email = Validator::trimAndClean(email);
+    QString email = Validator::trimAndClean(aEmail);
 
     if (lastName.isEmpty() || firstName.isEmpty() || email.isEmpty())
     {
@@ -132,8 +132,14 @@ bool Phonebook::editContact(int aIndex, const QString &aLastName, const QString 
         }
     }
 
-    Contact contact(lastName, firstName, middleName, address,
-                    birthDate, email, aPhones);
+    Contact contact;
+    contact.setLastName(lastName);
+    contact.setFirstName(firstName);
+    contact.setMiddleName(middleName);
+    contact.setAddress(address);
+    contact.setBirthDate(birthDate);
+    contact.setEmail(email);
+    contact.setPhones(aPhones);
 
     return storage->editContact(aIndex, contact);
 }
@@ -215,23 +221,20 @@ QList<Contact> Phonebook::getSortedByField(int aFieldIndex) const
     QList<Contact> list = storage->getAllContacts();
     QList<Contact> sorted = list;
 
-    QSortFilterSortAlgorithm sortFunc;
-    (void)sortFunc; // используем qSort
-
     if (aFieldIndex == 0) // Фамилия
-        qSort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
+        std::sort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
             return a.getLastName() < b.getLastName();
         });
     else if (aFieldIndex == 1) // Имя
-        qSort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
+        std::sort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
             return a.getFirstName() < b.getFirstName();
         });
     else if (aFieldIndex == 2) // Отчество
-        qSort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
+        std::sort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
             return a.getMiddleName() < b.getMiddleName();
         });
     else if (aFieldIndex == 5) // Email
-        qSort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
+        std::sort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
             return a.getEmail() < b.getEmail();
         });
 

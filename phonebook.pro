@@ -1,7 +1,6 @@
 TEMPLATE = app
 CONFIG += console c++11
 CONFIG -= app_bundle
-CONFIG -= qt
 
 SOURCES += \
     src/main.cpp \
@@ -17,15 +16,21 @@ HEADERS += \
     src/filestorage.h \
     src/phonebook.h
 
-TARGET = phonebook
-TARGETCONFIG = file
-
-# Для тестов
-TEST_SOURCES = tests/test_validator.cpp tests/test_contact.cpp
-TEST_TARGET = phonebook_test
-
-# Для Qt
-QT += core core-private
+QT += core
 QT -= gui
 
 QMAKE_CXXFLAGS += -Wall -Wextra
+
+# Тесты
+test.target = phonebook_test
+test.CONFIG += console
+test.CONFIG -= app_bundle
+test.CONFIG -= qt
+test.SOURCES += tests/test_validator.cpp tests/test_contact.cpp
+test.SOURCES -= src/main.cpp
+test.INCLUDEPATH += src
+test.DEPENDPATH += src
+test.LIBS += -lQt5Core
+
+CONFIG += test
+all: test
