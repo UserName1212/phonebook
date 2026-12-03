@@ -1,4 +1,6 @@
 #include "mainwindow.h"
+#include "filestorage.h"
+#include "dbstorage.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
@@ -20,12 +22,10 @@ MainWindow::MainWindow(Storage *aStorage)
     setWindowTitle("Phonebook");
     resize(900, 700);
 
-    // Создаём Phonebook с этим хранилищем
     phonebook = new Phonebook(storage);
 
     setupUi();
 
-    // Загружаем данные
     storage->load();
     refreshTable();
 }
@@ -40,7 +40,7 @@ void MainWindow::setupUi()
     QWidget *centralWidget = new QWidget(this);
     setCentralWidget(centralWidget);
 
-    // Верхняя панель: тип хранилища
+    // Top bar: storage type
     QHBoxLayout *topLayout = new QHBoxLayout();
     QLabel *storageLabel = new QLabel("Storage:");
     storageCombo = new QComboBox();
@@ -53,7 +53,7 @@ void MainWindow::setupUi()
     topLayout->addWidget(storageCombo);
     topLayout->addStretch();
 
-    // Основная таблица
+    // Main table
     table = new QTableWidget();
     table->setColumnCount(7);
     table->setHorizontalHeaderLabels(
@@ -69,7 +69,7 @@ void MainWindow::setupUi()
     table->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
     table->horizontalHeader()->setSectionResizeMode(6, QHeaderView::ResizeToContents);
 
-    // Поиск
+    // Search
     QGroupBox *searchGroup = new QGroupBox("Search");
     QFormLayout *searchLayout = new QFormLayout();
     searchCombo = new QComboBox();
@@ -82,12 +82,12 @@ void MainWindow::setupUi()
     searchEdit = new QLineEdit();
     searchBtn = new QPushButton("Search");
     connect(searchBtn, &QPushButton::clicked, this, &MainWindow::search);
-    searchLayout.addRow("Field:", searchCombo);
-    searchLayout.addRow("Value:", searchEdit);
-    searchLayout.addRow("", searchBtn);
+    searchLayout->addRow("Field:", searchCombo);
+    searchLayout->addRow("Value:", searchEdit);
+    searchLayout->addRow("", searchBtn);
     searchGroup->setLayout(searchLayout);
 
-    // Форма ввода
+    // Input form
     QGroupBox *formGroup = new QGroupBox("Contact Form");
     QFormLayout *formLayout = new QFormLayout();
 
@@ -101,20 +101,20 @@ void MainWindow::setupUi()
     phoneEdit = new QLineEdit();
     phoneEdit->setPlaceholderText("+78121234567");
 
-    formLayout.addRow("Surname:", lastNameEdit);
-    formLayout.addRow("Name:", firstNameEdit);
-    formLayout.addRow("Patronymic:", middleNameEdit);
-    formLayout.addRow("Address:", addressEdit);
-    formLayout.addRow("Birth Date:", birthDateEdit);
-    formLayout.addRow("Email:", emailEdit);
-    formLayout.addRow("Phone:", phoneEdit);
+    formLayout->addRow("Surname:", lastNameEdit);
+    formLayout->addRow("Name:", firstNameEdit);
+    formLayout->addRow("Patronymic:", middleNameEdit);
+    formLayout->addRow("Address:", addressEdit);
+    formLayout->addRow("Birth Date:", birthDateEdit);
+    formLayout->addRow("Email:", emailEdit);
+    formLayout->addRow("Phone:", phoneEdit);
 
     addPhoneBtn = new QPushButton("+ Add Phone");
-    formLayout.addRow("", addPhoneBtn);
+    formLayout->addRow("", addPhoneBtn);
 
     formGroup->setLayout(formLayout);
 
-    // Кнопки
+    // Buttons
     QHBoxLayout *btnLayout = new QHBoxLayout();
     addBtn = new QPushButton("Add");
     removeBtn = new QPushButton("Remove");
@@ -141,7 +141,7 @@ void MainWindow::setupUi()
     btnLayout->addWidget(editBtn);
     btnLayout->addStretch();
 
-    // Сортировка
+    // Sort
     QHBoxLayout *sortLayout = new QHBoxLayout();
     QLabel *sortLabel = new QLabel("Sort by:");
     sortCombo = new QComboBox();
@@ -156,7 +156,7 @@ void MainWindow::setupUi()
     sortLayout->addWidget(sortCombo);
     sortLayout->addWidget(sortBtn);
 
-    // Основная сетка
+    // Main grid
     QGridLayout *mainLayout = new QGridLayout(centralWidget);
     mainLayout->addLayout(topLayout, 0, 0, 1, 2);
     mainLayout->addWidget(table, 1, 0, 1, 2);
@@ -198,7 +198,6 @@ void MainWindow::addContact()
     QString birthDate = Validator::trimAndClean(birthDateEdit->text());
     QString email = Validator::trimAndClean(emailEdit->text());
 
-    // Валидация обязательных полей
     if (!Validator::validateName(lastName))
     {
         QMessageBox::warning(this, "Error", "Invalid surname!");
@@ -220,7 +219,6 @@ void MainWindow::addContact()
         return;
     }
 
-    // Проверяем все телефоны
     for (const QString &p : currentPhones)
     {
         if (!Validator::validatePhone(p))
@@ -251,10 +249,8 @@ void MainWindow::addContact()
         return;
     }
 
-    // Сохраняем телефоны
     for (int i = 1; i < currentPhones.size(); i++)
     {
-        // Добавляем дополнительные телефоны через edit
         QList<Contact> all = storage->getAllContacts();
         if (!all.isEmpty())
         {
@@ -300,7 +296,6 @@ void MainWindow::editContact()
 
     Contact c = all[row];
 
-    // Заполняем форму
     lastNameEdit->setText(c.getLastName());
     firstNameEdit->setText(c.getFirstName());
     middleNameEdit->setText(c.getMiddleName());
@@ -329,22 +324,22 @@ void MainWindow::search()
 
     switch (fieldIndex)
     {
-    case 0: // Surname
+    case 0:
         results = phonebook->searchByField("last_name", value);
         break;
-    case 1: // Name
+    case 1:
         results = phonebook->searchByField("first_name", value);
         break;
-    case 2: // Patronymic
+    case 2:
         results = phonebook->searchByField("middle_name", value);
         break;
-    case 3: // Phone
+    case 3:
         results = phonebook->searchByField("phone", value);
         break;
-    case 4: // Email
+    case 4:
         results = phonebook->searchByField("email", value);
         break;
-    case 5: // Address
+    case 5:
         results = phonebook->searchByField("address", value);
         break;
     default:
@@ -405,17 +400,14 @@ void MainWindow::clearForm()
 
 void MainWindow::storageTypeChanged(int aIndex)
 {
-    // Переключение типа хранилища
     if (aIndex == 0)
     {
-        // File storage
         storage = new FileStorage("contacts.json");
         delete phonebook;
         phonebook = new Phonebook(storage);
     }
     else
     {
-        // PostgreSQL
         storage = new DbStorage("localhost", 5432, "phonebook",
                                "phonebook", "phonebook123");
         delete phonebook;
