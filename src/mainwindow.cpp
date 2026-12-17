@@ -17,7 +17,7 @@
 #include <QGroupBox>
 
 MainWindow::MainWindow(Storage *aStorage)
-    : storage(aStorage), phonebook(nullptr)
+    : storage(aStorage), phonebook(nullptr), editingIndex(-1)
 {
     setWindowTitle("Phonebook");
     resize(900, 700);
@@ -33,6 +33,7 @@ MainWindow::MainWindow(Storage *aStorage)
 MainWindow::~MainWindow()
 {
     delete phonebook;
+    delete storage;
 }
 
 void MainWindow::setupUi()
@@ -46,7 +47,7 @@ void MainWindow::setupUi()
     storageCombo = new QComboBox();
     storageCombo->addItem("File");
     storageCombo->addItem("PostgreSQL");
-    storageCombo->setCurrentIndex(0);
+    storageCombo->setCurrentIndex(dynamic_cast<DbStorage *>(storage) != nullptr ? 1 : 0);
     connect(storageCombo, QOverload<int>::of(&QComboBox::activated),
             this, &MainWindow::storageTypeChanged);
     topLayout->addWidget(storageLabel);
@@ -198,6 +199,13 @@ void MainWindow::addContact()
     QString birthDate = Validator::trimAndClean(birthDateEdit->text());
     QString email = Validator::trimAndClean(emailEdit->text());
 
+    QString pendingPhone = phoneEdit->text().trimmed();
+    if (!pendingPhone.isEmpty() && !currentPhones.contains(pendingPhone))
+    {
+        currentPhones.append(pendingPhone);
+        phoneEdit->clear();
+    }
+
     if (!Validator::validateName(lastName))
     {
         QMessageBox::warning(this, "Error", "Invalid surname!");
@@ -206,6 +214,11 @@ void MainWindow::addContact()
     if (!Validator::validateName(firstName))
     {
         QMessageBox::warning(this, "Error", "Invalid name!");
+        return;
+    }
+    if (!middleName.isEmpty() && !Validator::validateName(middleName))
+    {
+        QMessageBox::warning(this, "Error", "Invalid patronymic!");
         return;
     }
     if (!Validator::validateEmail(email))
@@ -234,29 +247,37 @@ void MainWindow::addContact()
         return;
     }
 
-    if (!address.isEmpty() && !Validator::validateName(address))
+    bool ok = false;
+    if (editingIndex >= 0)
     {
-        QMessageBox::warning(this, "Error", "Invalid address!");
-        return;
-    }
-
-    bool ok = phonebook->addContact(lastName, firstName, middleName,
-                                    address, birthDate, email,
-                                    currentPhones[0]);
-    if (!ok)
-    {
-        QMessageBox::warning(this, "Error", "Failed to add contact!");
-        return;
-    }
-
-    for (int i = 1; i < currentPhones.size(); i++)
-    {
-        QList<Contact> all = storage->getAllContacts();
-        if (!all.isEmpty())
+        ok = phonebook->editContact(editingIndex, lastName, firstName, middleName,
+                                    address, birthDate, email, currentPhones);
+        if (!ok)
         {
-            Contact c = all.last();
-            c.addPhone(currentPhones[i]);
-            storage->editContact(storage->getCount() - 1, c);
+            QMessageBox::warning(this, "Error", "Failed to update contact!");
+            return;
+        }
+    }
+    else
+    {
+        ok = phonebook->addContact(lastName, firstName, middleName,
+                                   address, birthDate, email,
+                                   currentPhones[0]);
+        if (!ok)
+        {
+            QMessageBox::warning(this, "Error", "Failed to add contact!");
+            return;
+        }
+
+        for (int i = 1; i < currentPhones.size(); i++)
+        {
+            QList<Contact> all = storage->getAllContacts();
+            if (!all.isEmpty())
+            {
+                Contact c = all.last();
+                c.addPhone(currentPhones[i]);
+                storage->editContact(storage->getCount() - 1, c);
+            }
         }
     }
 
@@ -295,6 +316,7 @@ void MainWindow::editContact()
         return;
 
     Contact c = all[row];
+    editingIndex = row;
 
     lastNameEdit->setText(c.getLastName());
     firstNameEdit->setText(c.getFirstName());
@@ -304,9 +326,10 @@ void MainWindow::editContact()
     emailEdit->setText(c.getEmail());
 
     currentPhones = c.getPhones();
+    phoneEdit->clear();
     if (!currentPhones.isEmpty())
     {
-        phoneEdit->setText(currentPhones.last());
+        phoneEdit->setPlaceholderText(currentPhones.join(", "));
     }
 }
 
@@ -388,6 +411,7 @@ void MainWindow::sortField()
 
 void MainWindow::clearForm()
 {
+    editingIndex = -1;
     lastNameEdit->clear();
     firstNameEdit->clear();
     middleNameEdit->clear();
@@ -395,24 +419,26 @@ void MainWindow::clearForm()
     birthDateEdit->clear();
     emailEdit->clear();
     phoneEdit->clear();
+    phoneEdit->setPlaceholderText("+78121234567");
     currentPhones.clear();
 }
 
 void MainWindow::storageTypeChanged(int aIndex)
 {
+    editingIndex = -1;
+    delete phonebook;
+    delete storage;
+
     if (aIndex == 0)
     {
         storage = new FileStorage("contacts.json");
-        delete phonebook;
-        phonebook = new Phonebook(storage);
     }
     else
     {
         storage = new DbStorage("localhost", 5432, "phonebook",
                                "phonebook", "phonebook123");
-        delete phonebook;
-        phonebook = new Phonebook(storage);
     }
+    phonebook = new Phonebook(storage);
     storage->load();
     refreshTable();
 }

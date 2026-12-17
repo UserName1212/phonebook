@@ -1,0 +1,509 @@
+\documentclass[a4paper,14pt]{extarticle}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage[left=30mm, right=15mm, top=20mm, bottom=20mm]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{graphicx}
+
+% Настройка заголовков: добавляет точку после цифр
+\titleformat{\section}{\large\bfseries}{\thesection.}{1em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesection.\thesubsection.}{1em}{}
+
+% Настройка списков, чтобы отступы соответствовали академическому стилю
+\setlist[itemize]{leftmargin=1.5cm, labelsep=0.3cm, topsep=0pt, parsep=0pt, itemsep=0.3cm}
+\setlist[enumerate]{leftmargin=1.5cm, labelsep=0.3cm, topsep=0pt, parsep=0pt, itemsep=0.3cm}
+
+\onehalfspacing
+
+% Макрос для вставки скриншота (или рамки-заглушки, если файл ещё не добавлен)
+\newcommand{\insertscreenshot}[3]{%
+	\begin{figure}[h!]
+		\centering
+		\IfFileExists{images/#1}{%
+			\includegraphics[width=0.92\textwidth]{images/#1}%
+		}{%
+			\fbox{\parbox{0.88\textwidth}{\centering\vspace{1.8cm}%
+				\textbf{Место для скриншота:} \texttt{report/images/\detokenize{#1}}\\[0.2cm]%
+				{\small (#2)}%
+			\vspace{1.8cm}}}%
+		}%
+		\caption{#2}
+		\label{#3}
+	\end{figure}
+}
+
+% Стойкая к кириллице настройка стилей для листингов
+\lstset{
+	language=C++,
+	basicstyle=\small\ttfamily,
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	stepnumber=1,
+	numbersep=8pt,
+	backgroundcolor=\color{white},
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	frame=single,
+	rulecolor=\color{black},
+	tabsize=4,
+	breaklines=true,
+	breakatwhitespace=false,
+	keywordstyle=\color{blue},
+	commentstyle=\color{green!60!black},
+	stringstyle=\color{red},
+	captionpos=b,
+	extendedchars=true,
+	keepspaces=true,
+	literate={а}{{\cyra}}1{б}{{\cyrb}}1{в}{{\cyrv}}1{г}{{\cyrg}}1{д}{{\cyrd}}1{е}{{\cyre}}1{ё}{{\cyryo}}1{ж}{{\cyrzh}}1{з}{{\cyrz}}1{и}{{\cyri}}1{й}{{\cyrishrt}}1{к}{{\cyrk}}1{л}{{\cyrl}}1{м}{{\cyrm}}1{н}{{\cyrn}}1{о}{{\cyro}}1{п}{{\cyrp}}1{р}{{\cyrr}}1{с}{{\cyrs}}1{т}{{\cyrt}}1{у}{{\cyru}}1{ф}{{\cyrf}}1{х}{{\cyrh}}1{ц}{{\cyrc}}1{ч}{{\cyrch}}1{ш}{{\cyrsh}}1{щ}{{\cyrshch}}1{ъ}{{\cyrhrdsn}}1{ы}{{\cyry}}1{ь}{{\cyrsftsn}}1{э}{{\cyre}}1{ю}{{\cyryu}}1{я}{{\cyrya}}1{А}{{\CYRA}}1{Б}{{\CYRB}}1{В}{{\CYRV}}1{Г}{{\CYRG}}1{Д}{{\CYRD}}1{Е}{{\CYRE}}1{Ё}{{\CYRYO}}1{Ж}{{\CYRZH}}1{З}{{\CYRZ}}1{И}{{\CYRI}}1{Й}{{\CYRISHRT}}1{К}{{\CYRK}}1{Л}{{\CYRL}}1{М}{{\CYRM}}1{Н}{{\CYRN}}1{О}{{\CYRO}}1{П}{{\CYRP}}1{Р}{{\CYRR}}1{С}{{\CYRS}}1{Т}{{\CYRT}}1{У}{{\CYRU}}1{Ф}{{\CYRF}}1{Х}{{\CYRH}}1{Ц}{{\CYRC}}1{Ч}{{\CYRCH}}1{Ш}{{\CYRSH}}1{Щ}{{\CYRSHCH}}1{Ъ}{{\CYRHRDSN}}1{Ы}{{\CYRY}}1{Ь}{{\CYRSFTSN}}1{Э}{{\CYRE}}1{Ю}{{\CYRYU}}1{Я}{{\CYRYA}}1
+}
+
+\begin{document}
+
+% --- ТИТУЛЬНЫЙ ЛИСТ ---
+\begin{titlepage}
+	\centering
+	\setstretch{1.0}
+
+	{\fontsize{12pt}{14pt}\selectfont МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ} \\
+	\vspace{0.2cm}
+	{\fontsize{12pt}{14pt}\selectfont федеральное государственное автономное образовательное учреждение высшего образования \\
+		\guillemotleft Санкт-Петербургский политехнический университет Петра Великого\guillemotright \\
+		(ФГАОУ ВО \guillemotleft СПбПУ\guillemotright)} \\
+	\vspace{0.5cm}
+	{\fontsize{12pt}{14pt}\selectfont \textbf{Институт компьютерных наук и кибербезопасности}} \\
+
+	\vfill
+
+	{\Large \textbf{КУРСОВОЙ ПРОЕКТ}} \\
+	\vspace{0.5cm}
+	{\large Тема: \textbf{\guillemotleft Телефонный справочник\guillemotright}} \\
+
+	\vspace{1.5cm}
+
+	\begin{flushleft}
+		\large Специальность: 02.03.03-02 \\
+		\large Группа: 5130203/50201
+	\end{flushleft}
+
+	\vspace{1.5cm}
+
+	\begin{flushright}
+		\begin{tabular}{p{4.5cm} p{3.5cm} l}
+			Студент & \underline{\hspace{3.2cm}} & Якушев В. А. \\
+			& \textit{\footnotesize(подпись)} & \\[0.6cm]
+			Консультант, & & \\
+			инженер ВШТИИ & \underline{\hspace{3.2cm}} & Зуев В. А. \\
+			& \textit{\footnotesize(подпись)} & \\
+		\end{tabular}
+	\end{flushright}
+
+	\vfill
+
+	\centering
+	\large Санкт-Петербург \\
+	2026
+\end{titlepage}
+
+% --- ОГЛАВЛЕНИЕ ---
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{2}
+\tableofcontents
+\clearpage
+
+% --- ВВЕДЕНИЕ ---
+\section*{Введение}
+\addcontentsline{toc}{section}{Введение}
+
+В современной практике разработки программного обеспечения важную роль играет проектирование приложений с чётким разделением ответственности между моделью данных, бизнес-логикой, подсистемой хранения и пользовательским интерфейсом. Одним из классических учебных и прикладных примеров подобных систем является настольное приложение «Телефонный справочник», позволяющее хранить, проверять, упорядочивать и искать контактные данные пользователей.
+
+Целью данного курсового проекта является разработка объектно-ориентированного приложения «Телефонный справочник» на языке C++ (стандарт C++11) с использованием фреймворка Qt5, поддержкой нескольких способов хранения данных (файловое хранилище формата JSON и реляционная база данных PostgreSQL), строгой валидацией вводимых данных с помощью регулярных выражений, а также набором модульных тестов.
+
+В рамках курсового проекта работа была организована поэтапно с использованием системы контроля версий Git:
+\begin{itemize}
+	\item проектирование архитектуры и иерархии классов на принципах объектно-ориентированного программирования;
+	\item реализация базового ядра справочника, валидации и файлового хранилища (\texttt{FileStorage});
+	\item разработка графического интерфейса на базе \texttt{QtWidgets} (\texttt{MainWindow}), добавление подсистемы работы с PostgreSQL (\texttt{DbStorage}) и механизма переключения хранилища.
+\end{itemize}
+
+Отдельное внимание в работе уделено кроссплатформенности, сборке и проверке работоспособности приложения и автоматических тестов в операционной системе Linux (Ubuntu 24.04) с использованием инструментария \texttt{qmake} и библиотеки \texttt{QTest}.
+
+\clearpage
+
+% --- РАЗДЕЛ 1 ---
+\section{Постановка задачи}
+
+\subsection{Что требуется сделать}
+
+Требуется разработать программное приложение «Телефонный справочник» на языке C++ с использованием библиотеки Qt. Разработка должна быть разделена на последовательные этапы, каждый из которых оформляется в отдельной ветке репозитория Git и отдельным Pull Request'ом:
+
+\begin{enumerate}
+	\item \textbf{Этап 0 (Проектирование):} продумать структуру кода, состав классов, их назначение и взаимодействие на принципах ООП.
+	\item \textbf{Этап 1 (Базовая версия и файловое хранилище):} реализовать логику телефонного справочника, модель контакта, валидацию данных и хранение записей в файле без использования графического интерфейса Qt.
+	\item \textbf{Этап 2 (Графический интерфейс и PostgreSQL):} добавить графический интерфейс на базе Qt (\texttt{QtWidgets}) и реализовать альтернативное хранилище в базе данных PostgreSQL, сохранив поддержку файлового хранилища и обеспечив возможность выбора хранилища при запуске или в интерфейсе.
+\end{enumerate}
+
+Весь функционал должен быть покрыт модульными тестами, а итоговое приложение и тесты должны успешно компилироваться и выполняться в ОС Linux.
+
+\subsection{Требования к хранению и валидации данных}
+
+Каждый контакт в справочнике должен поддерживать хранение следующих полей:
+\begin{itemize}
+	\item фамилия, имя, отчество;
+	\item почтовый адрес;
+	\item дата рождения;
+	\item адрес электронной почты (\texttt{email});
+	\item телефонные номера (рабочий, домашний, служебный) в произвольном количестве.
+\end{itemize}
+
+Обязательными полями для создания контакта являются: \textbf{имя}, \textbf{фамилия}, \textbf{email} и \textbf{минимум один номер телефона}.
+
+Все вводимые данные должны проходить проверку корректности с использованием регулярных выражений и правил валидации:
+\begin{itemize}
+	\item \textbf{ФИО (фамилия, имя, отчество):} должно содержать только буквы, цифры, дефис и пробел, начинаться с буквы и не начинаться/не оканчиваться дефисом. Незначащие пробелы в начале и конце строки удаляются.
+	\item \textbf{Телефонный номер:} допускаются шесть форматов записи:
+	\begin{itemize}[label={---}]
+		\item \texttt{+78121234567} и \texttt{88121234567};
+		\item \texttt{+7(812)1234567} и \texttt{8(812)1234567};
+		\item \texttt{+7(812)123-45-67} и \texttt{8(812)123-45-67}.
+	\end{itemize}
+	\item \textbf{Дата рождения:} формат \texttt{DD.MM.YYYY}; дата должна быть строго меньше текущей даты; месяц от 1 до 12; день от 1 до 31 с учётом различного числа дней в месяцах и високосных годов.
+	\item \textbf{Электронная почта:} имя пользователя из латинских букв и цифр, символ \texttt{@} и домен из латинских букв и цифр (с доменной зоной). Все незначащие пробелы (включая пробелы до и после \texttt{@}) должны удаляться.
+\end{itemize}
+
+\subsection{Требования к функциональности приложения}
+
+Приложение должно обеспечивать:
+\begin{itemize}
+	\item добавление, удаление и редактирование всех полей контактов;
+	\item табличное представление данных с использованием \texttt{QTableWidget};
+	\item сортировку отображаемых данных по выбранному полю;
+	\item поиск контактов по полям (фамилия, имя, отчество, телефон, email, адрес);
+	\item переключение между файловым хранилищем и базой данных PostgreSQL через аргумент командной строки (\texttt{--db}) и через элемент управления в интерфейсе.
+\end{itemize}
+
+\newpage
+
+% --- РАЗДЕЛ 2 ---
+\section{Архитектурное и алгоритмическое описание}
+
+\subsection{Объектно-ориентированная архитектура приложения}
+
+Архитектура приложения построена по принципу разделения ответственности (Separation of Concerns) с использованием полиморфизма. Вся система состоит из пяти основных логических уровней:
+\begin{enumerate}
+	\item \textbf{Модель данных} — класс \texttt{Contact}.
+	\item \textbf{Подсистема валидации} — класс \texttt{Validator}.
+	\item \textbf{Абстракция и реализации хранилища} — интерфейс \texttt{Storage}, классы \texttt{FileStorage} и \texttt{DbStorage}.
+	\item \textbf{Бизнес-логика справочника} — класс \texttt{Phonebook}.
+	\item \textbf{Графический интерфейс пользователя} — класс \texttt{MainWindow}.
+\end{enumerate}
+
+Такая структура позволяет добавлять новые типы хранилищ (например, SQLite или удалённый REST-сервис) без изменения логики класса \texttt{Phonebook} и интерфейса \texttt{MainWindow}.
+
+\subsubsection{Модель данных (\texttt{Contact})}
+
+Класс \texttt{Contact} инкапсулирует данные одной записи справочника:
+\begin{itemize}
+	\item строковые поля \texttt{lastName}, \texttt{firstName}, \texttt{middleName}, \texttt{address}, \texttt{birthDate}, \texttt{email};
+	\item список телефонных номеров \texttt{QList<QString> phones}.
+\end{itemize}
+
+Для доступа к данным реализованы геттеры и сеттеры, а также методы управления списком номеров: \texttt{addPhone()}, \texttt{removePhone()}, \texttt{getPhoneByType()}, \texttt{setPhoneByType()} и метод строковой сериализации \texttt{toString()} для отладки и консольного вывода.
+
+\subsubsection{Абстракция подсистемы хранения (\texttt{Storage})}
+
+Для обеспечения взаимозаменяемости файлового хранилища и базы данных применён шаблон проектирования \guillemotleft Стратегия\guillemotright. Абстрактный базовый класс \texttt{Storage} задаёт единый контракт:
+\begin{itemize}
+	\item \texttt{load()} и \texttt{save()} — загрузка и сохранение набора контактов;
+	\item \texttt{addContact()}, \texttt{removeContact()}, \texttt{editContact()} — модификация записей в хранилище;
+	\item \texttt{getAllContacts()} и \texttt{getCount()} — чтение списка контактов и их количества.
+\end{itemize}
+
+Класс \texttt{Phonebook} хранит указатель \texttt{Storage *storage} и делегирует операции хранения конкретной реализации (\texttt{FileStorage} или \texttt{DbStorage}), выбранной в момент запуска или переключённой пользователем.
+
+\subsubsection{Бизнес-логика справочника (\texttt{Phonebook})}
+
+Класс \texttt{Phonebook} связывает подсистему валидации с подсистемой хранения. При добавлении (\texttt{addContact}) и редактировании (\texttt{editContact}) контакта выполняются следующие шаги:
+\begin{enumerate}
+	\item Нормализация всех текстовых полей методом \texttt{Validator::trimAndClean()}.
+	\item Проверка наличия обязательных полей (\texttt{lastName}, \texttt{firstName}, \texttt{email} и хотя бы один номер телефона).
+	\item Валидация обязательных и заполненных необязательных полей (\texttt{middleName}, \texttt{birthDate}).
+	\item Передача сформированного объекта \texttt{Contact} в \texttt{storage}.
+\end{enumerate}
+
+Кроме того, \texttt{Phonebook} реализует поиск по заданному полю (\texttt{searchByField}, \texttt{searchByName}, \texttt{searchByEmail}, \texttt{searchByPhone}) и сортировку копии списка контактов с помощью \texttt{std::sort} по выбранному индексу поля (\texttt{getSortedByField}).
+
+\subsection{Подсистема валидации входных данных (\texttt{Validator})}
+
+Класс \texttt{Validator} содержит набор статических методов проверки и очистки строк с использованием \texttt{QRegularExpression} и \texttt{QDate}.
+
+\subsubsection{Нормализация строк (\texttt{trimAndClean})}
+
+Метод \texttt{trimAndClean(aStr)} удаляет начальные и конечные пробельные символы вызовом \texttt{trimmed()}. Дополнительно, если строка содержит символ \texttt{@} (адрес электронной почты), строка разделяется на локальную часть и домен, у каждой части также удаляются пробелы слева и справа, после чего части объединяются обратно через \texttt{@}. Это гарантирует удаление пробелов до и после \texttt{@}.
+
+\subsubsection{Проверка ФИО (\texttt{validateName})}
+
+Для проверки фамилии, имени и отчества используются два регулярных выражения:
+\begin{itemize}
+	\item для однобуквенных значений: \texttt{\^{}[A-Za-zА-Яа-яЁё]\$};
+	\item для многосимвольных значений: \texttt{\^{}[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё0-9\textbackslash - ]*[A-Za-zА-Яа-яЁё0-9]\$}.
+\end{itemize}
+
+Дополнительно проверяется отсутствие символа дефиса в начале и в конце строки и непустая длина. Это позволяет корректно принимать двойные фамилии (например, \texttt{Иванов-Петров}), но отбрасывать строки вида \texttt{-Иванов} или \texttt{123Иван}.
+
+\subsubsection{Проверка телефонных номеров (\texttt{validatePhone})}
+
+Сначала из входной строки извлекаются все цифры; проверяется, что их ровно $11$ и первая цифра равна \texttt{7} или \texttt{8}. Затем строка проверяется по шести регулярным выражениям, соответствующим допустимым шаблонам (таблица~\ref{tab:phone_formats}).
+
+\begin{table}[h!]
+	\centering
+	\caption{Допустимые форматы телефонных номеров}
+	\label{tab:phone_formats}
+	\vspace{0.3cm}
+	\begin{tabularx}{\textwidth}{|l|X|c|}
+		\hline
+		\textbf{Формат} & \textbf{Регулярное выражение} & \textbf{Пример} \\ \hline
+		Без скобок (+7) & \texttt{\^{}\textbackslash +?7\textbackslash d\{10\}\$} & \texttt{+78121234567} \\ \hline
+		Без скобок (8)  & \texttt{\^{}8\textbackslash d\{10\}\$} & \texttt{88121234567} \\ \hline
+		Со скобками (+7) & \texttt{\^{}\textbackslash +?7\textbackslash (\textbackslash d\{3\}\textbackslash )\textbackslash d\{7\}\$} & \texttt{+7(812)1234567} \\ \hline
+		Со скобками (8)  & \texttt{\^{}8\textbackslash (\textbackslash d\{3\}\textbackslash )\textbackslash d\{7\}\$} & \texttt{8(812)1234567} \\ \hline
+		С дефисами (+7)  & \texttt{\^{}\textbackslash +?7\textbackslash (\textbackslash d\{3\}\textbackslash )\textbackslash d\{3\}-\textbackslash d\{2\}-\textbackslash d\{2\}\$} & \texttt{+7(812)123-45-67} \\ \hline
+		С дефисами (8)   & \texttt{\^{}8\textbackslash (\textbackslash d\{3\}\textbackslash )\textbackslash d\{3\}-\textbackslash d\{2\}-\textbackslash d\{2\}\$} & \texttt{8(812)123-45-67} \\ \hline
+	\end{tabularx}
+\end{table}
+
+\subsubsection{Проверка адреса электронной почты (\texttt{validateEmail})}
+
+После очистки пробелов адрес электронной почты проверяется регулярным выражением:
+\[
+\texttt{\^{}[A-Za-z0-9]+@[A-Za-z0-9]+\textbackslash.[A-Za-z0-9]+\$}
+\]
+Такая проверка допускает только латинские буквы и цифры в имени пользователя и домене и требует наличия символа \texttt{@} и доменной зоны.
+
+\subsubsection{Проверка даты рождения (\texttt{validateBirthDate})}
+
+Проверка даты рождения выполняется в несколько шагов:
+\begin{enumerate}
+	\item Проверка формата \texttt{DD.MM.YYYY} регулярным выражением \texttt{\^{}\textbackslash d\{2\}\textbackslash .\textbackslash d\{2\}\textbackslash .\textbackslash d\{4\}\$}.
+	\item Извлечение дня $d$, месяца $m$ и года $y$; проверка диапазона $1 \le m \le 12$ и $d \ge 1$.
+	\item Вычисление максимального числа дней в месяце $d_{\max}(m, y)$ с учётом високосных годов для февраля:
+	\[
+	\text{leap}(y) = \bigl((y \bmod 4 = 0 \;\wedge\; y \bmod 100 \neq 0) \;\vee\; (y \bmod 400 = 0)\bigr)
+	\]
+	\item Сравнение объекта \texttt{QDate(y, m, d)} с текущей датой \texttt{QDate::currentDate()}: дата рождения должна быть валидной и строго меньше текущей даты.
+\end{enumerate}
+
+\subsection{Реализация хранилищ и графического интерфейса}
+
+\subsubsection{Файловое хранилище (\texttt{FileStorage})}
+
+Класс \texttt{FileStorage} сохраняет список контактов в JSON-файл \texttt{contacts.json} с помощью классов \texttt{QJsonArray}, \texttt{QJsonObject} и \texttt{QJsonDocument}. Каждый контакт преобразуется в JSON-объект с полями \texttt{last\_name}, \texttt{first\_name}, \texttt{middle\_name}, \texttt{address}, \texttt{birth\_date}, \texttt{email} и массивом \texttt{phones}. При загрузке выполняется обратный разбор документа.
+
+\subsubsection{Реляционное хранилище PostgreSQL (\texttt{DbStorage})}
+
+Класс \texttt{DbStorage} использует модуль \texttt{QtSql} и драйвер PostgreSQL (\texttt{QPSQL}). При вызове \texttt{load()} устанавливается соединение с базой данных и при отсутствии таблицы автоматически выполняется SQL-запрос создания таблицы \texttt{contacts}:
+\begin{itemize}
+	\item \texttt{id SERIAL PRIMARY KEY};
+	\item \texttt{last\_name}, \texttt{first\_name}, \texttt{middle\_name}, \texttt{email} (\texttt{VARCHAR(100)});
+	\item \texttt{address} (\texttt{VARCHAR(200)});
+	\item \texttt{birth\_date} (\texttt{VARCHAR(20)});
+	\item \texttt{phones} (\texttt{TEXT}, номера разделяются символом \texttt{;}).
+\end{itemize}
+
+При сохранении (\texttt{save()}) таблица обновляется актуальным списком контактов в рамках активного подключения к СУБД.
+
+\subsubsection{Переключение хранилища и графический интерфейс (\texttt{MainWindow})}
+
+Выбор хранилища при старте реализован в функции \texttt{main()} с помощью \texttt{QCommandLineParser}:
+\begin{itemize}
+	\item запуск \texttt{./phonebook} использует \texttt{FileStorage("contacts.json")};
+	\item запуск \texttt{./phonebook --db} подключает \texttt{DbStorage("localhost", 5432, "phonebook", "phonebook", "phonebook123")}.
+\end{itemize}
+
+Дополнительно в верхней части окна \texttt{MainWindow} расположен выпадающий список \textbf{Storage} (\texttt{File} / \texttt{PostgreSQL}), позволяющий переключать хранилище без перезапуска приложения.
+
+Главное окно построено с использованием компоновщиков \texttt{QGridLayout}, \texttt{QHBoxLayout} и \texttt{QFormLayout} и включает:
+\begin{itemize}
+	\item таблицу контактов \texttt{QTableWidget} на 7 столбцов (\textit{Name, Surname, Patronymic, Phone, Email, Address, Birth Date});
+	\item группу поиска \textbf{Search} с выбором поля и строкой запроса;
+	\item форму контакта \textbf{Contact Form} с полями ввода и кнопкой \texttt{+ Add Phone} для добавления нескольких номеров;
+	\item панель управления (\texttt{Add}, \texttt{Remove}, \texttt{Edit}, \texttt{Save}, \texttt{Cancel}) и блок сортировки (\texttt{Sort by}).
+\end{itemize}
+
+\insertscreenshot{gui_main.png}{Главное окно приложения «Телефонный справочник» со списком контактов}{fig:gui_main}
+
+\insertscreenshot{gui_add_edit.png}{Добавление и редактирование контакта с проверкой корректности полей}{fig:gui_add_edit}
+
+\insertscreenshot{gui_search_sort.png}{Результат работы поиска и сортировки контактов в таблице}{fig:gui_search_sort}
+
+\newpage
+
+% --- РАЗДЕЛ 3 ---
+\section{Практическая реализация и тестирование}
+
+\subsection{Структура проекта и этапы разработки в Git}
+
+Исходный код проекта организован в каталогах \texttt{src/} (основное приложение) и \texttt{tests/} (модульные тесты), а для сборки используются два проектных файла \texttt{qmake}: \texttt{phonebook.pro} и \texttt{tests.pro}.
+
+Разработка велась поэтапно в репозитории GitHub (\texttt{UserName1212/phonebook}) с сохранением открытых Pull Request'ов для каждого этапа (таблица~\ref{tab:branches}).
+
+\begin{table}[h!]
+	\centering
+	\caption{Структура веток и этапов разработки в репозитории}
+	\label{tab:branches}
+	\vspace{0.3cm}
+	\begin{tabularx}{\textwidth}{|l|X|c|}
+		\hline
+		\textbf{Ветка} & \textbf{Содержание этапа} & \textbf{Pull Request} \\ \hline
+		\texttt{main}  & Базовая структура репозитория и \texttt{README.md} & --- \\ \hline
+		\texttt{task1} & Консольная версия, классы \texttt{Contact}, \texttt{Validator}, \texttt{Storage}, \texttt{FileStorage}, \texttt{Phonebook} и модульные тесты & PR~\#1 \\ \hline
+		\texttt{task2} & Графический интерфейс \texttt{MainWindow} (Qt5), хранилище PostgreSQL \texttt{DbStorage}, переключение хранилища и актуальная документация & PR~\#2 \\ \hline
+	\end{tabularx}
+\end{table}
+
+Сборка проекта в ОС Ubuntu/Debian выполняется командами:
+\begin{verbatim}
+mkdir build && cd build
+qmake ../phonebook.pro
+make
+\end{verbatim}
+
+\subsection{Модульное тестирование (\texttt{QTest})}
+
+Для проверки корректности ключевых компонентов проекта разработаны два набора модульных тестов на базе фреймворка \texttt{QTest} (точка входа \texttt{tests/main.cpp}).
+
+\subsubsection{Тестирование валидатора (\texttt{TestValidator})}
+
+Класс \texttt{TestValidator} проверяет работу всех методов валидации и нормализации на валидных и некорректных входных данных (таблица~\ref{tab:test_validator}).
+
+\begin{table}[h!]
+	\centering
+	\caption{Результаты выполнения тестов \texttt{TestValidator}}
+	\label{tab:test_validator}
+	\vspace{0.3cm}
+	\begin{tabularx}{\textwidth}{|l|X|c|}
+		\hline
+		\textbf{Тест-метод} & \textbf{Проверяемая функциональность} & \textbf{Статус} \\ \hline
+		\texttt{validateNameTest} & Корректные имена, двойные фамилии, однобуквенные значения & PASS \\ \hline
+		\texttt{validateNameInvalidTest} & Пустые строки, цифры в начале, дефисы по краям, спецсимволы & PASS \\ \hline
+		\texttt{validatePhoneTest} & Все 6 допустимых форматов телефонов (\texttt{+7}, \texttt{8}, скобки, дефисы) & PASS \\ \hline
+		\texttt{validatePhoneInvalidTest} & Неверное число цифр, неверный код страны, лишние символы & PASS \\ \hline
+		\texttt{validateEmailTest} & Корректные адреса электронной почты & PASS \\ \hline
+		\texttt{validateEmailInvalidTest} & Отсутствие \texttt{@}, кириллица, отсутствие доменной зоны & PASS \\ \hline
+		\texttt{validateBirthDateTest} & Корректные даты, 29 февраля високосного года & PASS \\ \hline
+		\texttt{validateBirthDateInvalidTest} & 29 февраля невисокосного года, 31 апреля, будущие даты & PASS \\ \hline
+		\texttt{trimAndCleanTest} & Удаление пробелов по краям и вокруг символа \texttt{@} & PASS \\ \hline
+	\end{tabularx}
+\end{table}
+
+\subsubsection{Тестирование модели контакта (\texttt{TestContact})}
+
+Класс \texttt{TestContact} проверяет конструкторы, методы доступа к полям, добавление/удаление/изменение телефонных номеров и строковое представление контакта (таблица~\ref{tab:test_contact}).
+
+\begin{table}[h!]
+	\centering
+	\caption{Результаты выполнения тестов \texttt{TestContact}}
+	\label{tab:test_contact}
+	\vspace{0.3cm}
+	\begin{tabularx}{\textwidth}{|l|X|c|}
+		\hline
+		\textbf{Тест-метод} & \textbf{Проверяемая функциональность} & \textbf{Статус} \\ \hline
+		\texttt{defaultConstructorTest} & Инициализация пустого контакта конструктором по умолчанию & PASS \\ \hline
+		\texttt{fullConstructorTest} & Инициализация всех полей и 3 типов телефонов & PASS \\ \hline
+		\texttt{settersAndGetTest} & Корректность работы геттеров и сеттеров полей контакта & PASS \\ \hline
+		\texttt{phonesTest} & Добавление, удаление и изменение номеров по индексу & PASS \\ \hline
+		\texttt{toStringTest} & Формирование текстового представления контакта & PASS \\ \hline
+	\end{tabularx}
+\end{table}
+
+\subsubsection{Проверка сборки и запуска на ОС Linux}
+
+Сборка и тестирование выполнялись на сервере под управлением ОС Ubuntu~24.04 (компилятор GCC~13.2.0, библиотека Qt~5.15.13). Для запуска тестов в headless-среде использовалась переменная окружения \texttt{QT\_QPA\_PLATFORM=offscreen}.
+
+По итогам прогона:
+\begin{itemize}
+	\item \textbf{TestValidator:} 11 passed, 0 failed, 0 skipped;
+	\item \textbf{TestContact:} 7 passed, 0 failed, 0 skipped.
+\end{itemize}
+
+\insertscreenshot{tests_linux.png}{Сборка проекта и успешное прохождение всех модульных тестов в ОС Linux}{fig:tests_linux}
+
+\insertscreenshot{db_postgres.png}{Проверка сохранения и чтения таблицы \texttt{contacts} в PostgreSQL}{fig:db_postgres}
+
+\newpage
+
+% --- ЗАКЛЮЧЕНИЕ ---
+\section*{Заключение}
+\addcontentsline{toc}{section}{Заключение}
+
+В ходе выполнения курсового проекта было спроектировано и реализовано объектно-ориентированное приложение «Телефонный справочник» на языке C++ с использованием библиотеки Qt5.
+
+Основные результаты работы:
+\begin{itemize}
+	\item Разработана модульная ООП-архитектура с разделением на модель данных (\texttt{Contact}), валидатор (\texttt{Validator}), абстрактный интерфейс хранилища (\texttt{Storage}), бизнес-логику (\texttt{Phonebook}) и графический интерфейс (\texttt{MainWindow}).
+	\item Реализована строгая проверка вводимых данных с помощью регулярных выражений и календарной логики: проверка ФИО, шести форматов телефонных номеров, адресов электронной почты и дат рождения с учётом високосных годов.
+	\item Реализованы два взаимозаменяемых хранилища: файловое хранилище в формате JSON (\texttt{FileStorage}) и база данных PostgreSQL (\texttt{DbStorage}) с возможностью переключения как через параметр командной строки \texttt{--db}, так и непосредственно в окне программы.
+	\item Создан графический интерфейс на базе \texttt{QtWidgets} с табличным отображением контактов, добавлением нескольких номеров, редактированием, удалением, поиском по полям и сортировкой.
+	\item Написаны модульные тесты с использованием \texttt{QTest}; подтверждена корректная сборка и 100\%-ное прохождение всех 18 тестовых сценариев в операционной системе Linux.
+\end{itemize}
+
+\newpage
+
+% --- СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ ---
+\section*{Список использованных источников}
+\addcontentsline{toc}{section}{Список использованных источников}
+
+\begin{enumerate}
+	\item Страуструп, Б. Язык программирования C++ (4-е изд.) / Б. Страуструп. — М. : Бином, 2019. — 1136~с.
+	\item Шлее, М. Qt 5.10. Профессиональное программирование на C++ / М. Шлее. — СПб. : БХВ-Петербург, 2018. — 1072~с.
+	\item Документация фреймворка Qt 5: классы \texttt{QRegularExpression}, \texttt{QSqlDatabase}, \texttt{QTableWidget}, \texttt{QTest} [Электронный ресурс]. — Режим доступа: \texttt{https://doc.qt.io/qt-5/} (дата обращения: 17.12.2026).
+	\item Документация СУБД PostgreSQL [Электронный ресурс]. — Режим доступа: \texttt{https://www.postgresql.org/docs/} (дата обращения: 17.12.2026).
+\end{enumerate}
+
+\newpage
+% --- ПРИЛОЖЕНИЕ А ---
+\section*{Приложение А}
+\addcontentsline{toc}{section}{Приложение А}
+\label{sec:appendix_a}
+
+В данном приложении приводится исходный код заголовочных файлов основных классов модели, валидации, хранения и логики справочника.
+
+\subsection*{Файл contact.h}
+\lstinputlisting[caption={Заголовочный файл contact.h}]{../src/contact.h}
+
+\subsection*{Файл storage.h}
+\lstinputlisting[caption={Абстрактный интерфейс хранилища storage.h}]{../src/storage.h}
+
+\subsection*{Файл validator.h}
+\lstinputlisting[caption={Заголовочный файл validator.h}]{../src/validator.h}
+
+\subsection*{Файл phonebook.h}
+\lstinputlisting[caption={Заголовочный файл phonebook.h}]{../src/phonebook.h}
+
+\newpage
+% --- ПРИЛОЖЕНИЕ Б ---
+\section*{Приложение Б}
+\addcontentsline{toc}{section}{Приложение Б}
+\label{sec:appendix_b}
+
+В данном приложении приводится исходный код ключевых модулей: валидации входных данных, работы с PostgreSQL и точки входа приложения.
+
+\subsection*{Файл validator.cpp}
+\lstinputlisting[caption={Исходный код validator.cpp}]{../src/validator.cpp}
+
+\subsection*{Файл dbstorage.cpp}
+\lstinputlisting[caption={Исходный код dbstorage.cpp}]{../src/dbstorage.cpp}
+
+\subsection*{Файл main.cpp}
+\lstinputlisting[caption={Точка входа приложения main.cpp}]{../src/main.cpp}
+
+\end{document}

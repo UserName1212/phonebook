@@ -29,8 +29,5 @@ int main(int argc, char *argv[])
     MainWindow window(storage);
     window.show();
 
-    int result = app.exec();
-
-    delete storage;
-    return result;
+    return app.exec();
 }

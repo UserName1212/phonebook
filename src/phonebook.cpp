@@ -45,13 +45,13 @@ bool Phonebook::addContact(const QString &aLastName, const QString &aFirstName,
         return false;
     }
 
-    if (!Validator::validateName(middleName))
+    if (!middleName.isEmpty() && !Validator::validateName(middleName))
     {
         qDebug() << "Error: Invalid middle name format:" << middleName;
         return false;
     }
 
-    if (!Validator::validateBirthDate(birthDate))
+    if (!birthDate.isEmpty() && !Validator::validateBirthDate(birthDate))
     {
         qDebug() << "Error: Invalid birth date:" << birthDate;
         return false;
@@ -104,13 +104,13 @@ bool Phonebook::editContact(int aIndex, const QString &aLastName, const QString 
     }
 
     if (!Validator::validateName(lastName) || !Validator::validateName(firstName) ||
-        !Validator::validateName(middleName))
+        (!middleName.isEmpty() && !Validator::validateName(middleName)))
     {
         qDebug() << "Error: Invalid name format!";
         return false;
     }
 
-    if (!Validator::validateBirthDate(birthDate))
+    if (!birthDate.isEmpty() && !Validator::validateBirthDate(birthDate))
     {
         qDebug() << "Error: Invalid birth date!";
         return false;
@@ -188,9 +188,15 @@ QList<Contact> Phonebook::searchByField(const QString &aField, const QString &aV
     for (const Contact &contact : all)
     {
         bool found = false;
-        if (aField == "name" || aField == "last_name")
+        if (aField == "name")
             found = contact.getLastName().toLower().contains(aValue.toLower()) ||
                     contact.getFirstName().toLower().contains(aValue.toLower());
+        else if (aField == "last_name")
+            found = contact.getLastName().toLower().contains(aValue.toLower());
+        else if (aField == "first_name")
+            found = contact.getFirstName().toLower().contains(aValue.toLower());
+        else if (aField == "middle_name")
+            found = contact.getMiddleName().toLower().contains(aValue.toLower());
         else if (aField == "email")
             found = contact.getEmail().toLower().contains(aValue.toLower());
         else if (aField == "phone")
@@ -233,7 +239,13 @@ QList<Contact> Phonebook::getSortedByField(int aFieldIndex) const
         std::sort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
             return a.getMiddleName() < b.getMiddleName();
         });
-    else if (aFieldIndex == 5) // Email
+    else if (aFieldIndex == 3) // Телефон
+        std::sort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
+            QString pa = a.getPhones().isEmpty() ? QString() : a.getPhones().first();
+            QString pb = b.getPhones().isEmpty() ? QString() : b.getPhones().first();
+            return pa < pb;
+        });
+    else if (aFieldIndex == 4) // Email
         std::sort(sorted.begin(), sorted.end(), [](const Contact &a, const Contact &b) {
             return a.getEmail() < b.getEmail();
         });

@@ -37,6 +37,7 @@ private:
 
     Storage *storage;
     Phonebook *phonebook;
+    int editingIndex;
 
     // Main table
     QTableWidget *table;
